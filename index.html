@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf4ff">
+  <meta name="description" content="Aturs. — kelola keuangan dengan lebih terarah.">
+  <title>Aturs. — Keuangan Lebih Terarah</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="authView" class="auth-wrap">
+    <section class="auth-card">
+      <div class="brand">Aturs<span>.</span></div>
+      <p class="muted">Atur uang, lebih terarah.</p>
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active">Masuk</button>
+        <button id="registerTab" class="tab">Daftar</button>
+      </div>
+      <form id="authForm">
+        <label>Email</label>
+        <input id="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
+        <label>Kata sandi</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Minimal 6 karakter" required>
+        <button id="authSubmit" class="primary full" type="submit">Masuk</button>
+      </form>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p class="tiny muted">Data keuangan disimpan di akun Firebase milikmu.</p>
+    </section>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">Aturs<span>.</span></div>
+      <div class="side-label">MENU UTAMA</div>
+      <nav id="sideNav">
+        <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="transactions">⇄ <span>Transaksi</span></button>
+        <button class="nav-item" data-page="wallets">▣ <span>Dompet</span></button>
+        <button class="nav-item" data-page="budgets">◷ <span>Anggaran</span></button>
+        <button class="nav-item" data-page="savings">◇ <span>Tabungan</span></button>
+        <button class="nav-item" data-page="reports">▥ <span>Statistik</span></button>
+        <button class="nav-item" data-page="settings">⚙ <span>Pengaturan</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><div class="avatar">A</div><div><b id="userEmail">Pengguna</b><small>Akun Aturs.</small></div></div>
+        <button id="logoutBtn" class="logout">Keluar akun</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">PENGELOLA KEUANGAN PRIBADI</div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><button id="hideBalance" class="icon-btn" title="Sembunyikan saldo">◉</button><button id="installBtn" class="install-btn hidden">Pasang aplikasi</button></div>
+      </header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome"><div><h2>Ringkasan keuanganmu</h2><p class="muted">Pantau uangmu dengan lebih mudah.</p></div><span class="date-pill" id="todayLabel"></span></div>
+        <div class="summary-grid">
+          <article class="balance-card"><div class="card-caption">TOTAL SALDO</div><div class="balance-value" id="totalBalance">Rp 0</div><div class="balance-foot">Gabungan seluruh dompet</div></article>
+          <article class="metric-card"><div class="metric-icon income">↗</div><span class="muted">Pemasukan bulan ini</span><strong id="monthIncome">Rp 0</strong><small>Uang yang masuk</small></article>
+          <article class="metric-card"><div class="metric-icon expense">↘</div><span class="muted">Pengeluaran bulan ini</span><strong id="monthExpense">Rp 0</strong><small>Uang yang keluar</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-head"><div><h3>Arus kas</h3><p class="muted">Pemasukan dan pengeluaran bulan ini</p></div></div><div id="cashflow" class="chart-area"><div class="empty">Belum ada transaksi bulan ini.</div></div></article>
+          <article class="panel"><div class="panel-head"><div><h3>Ringkasan dompet</h3><p class="muted">Saldo setiap tempat penyimpanan</p></div><button class="text-btn" data-go="wallets">Lihat semua</button></div><div id="walletSummary" class="stack-list"></div></article>
+        </div>
+        <article class="panel"><div class="panel-head"><div><h3>Transaksi terbaru</h3><p class="muted">Aktivitas keuangan terakhir</p></div><button class="text-btn" data-go="transactions">Lihat semua</button></div><div id="recentTransactions" class="transaction-list"></div></article>
+      </section>
+
+      <section id="transactionsPage" class="page hidden">
+        <div class="section-toolbar"><div><h2>Semua transaksi</h2><p class="muted">Catat dan kelola uang masuk maupun keluar.</p></div><button id="addTransactionBtn" class="primary">＋ Tambah transaksi</button></div>
+        <div class="filter-row"><input id="transactionSearch" placeholder="Cari transaksi..."><select id="typeFilter"><option value="all">Semua jenis</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+        <article class="panel"><div id="allTransactions" class="transaction-list"></div></article>
+      </section>
+
+      <section id="walletsPage" class="page hidden">
+        <div class="section-toolbar"><div><h2>Dompetku</h2><p class="muted">Pisahkan saldo berdasarkan tempat penyimpanan.</p></div><button id="addWalletBtn" class="primary">＋ Tambah dompet</button></div>
+        <div id="walletCards" class="wallet-grid"></div>
+      </section>
+
+      <section id="budgetsPage" class="page hidden">
+        <div class="section-toolbar"><div><h2>Anggaran</h2><p class="muted">Tetapkan batas pengeluaran per kategori.</p></div><button id="addBudgetBtn" class="primary">＋ Buat anggaran</button></div>
+        <div id="budgetList" class="budget-grid"></div>
+      </section>
+
+      <section id="savingsPage" class="page hidden">
+        <div class="section-toolbar"><div><h2>Target tabungan</h2><p class="muted">Rencanakan tujuan keuanganmu.</p></div><button id="addGoalBtn" class="primary">＋ Buat target</button></div>
+        <div id="goalList" class="goal-grid"></div>
+      </section>
+
+      <section id="reportsPage" class="page hidden">
+        <div><h2>Statistik keuangan</h2><p class="muted">Ringkasan berdasarkan transaksi yang kamu catat.</p></div>
+        <div class="summary-grid report-metrics"><article class="metric-card"><span class="muted">Total pemasukan</span><strong id="reportIncome">Rp 0</strong></article><article class="metric-card"><span class="muted">Total pengeluaran</span><strong id="reportExpense">Rp 0</strong></article><article class="metric-card"><span class="muted">Selisih</span><strong id="reportNet">Rp 0</strong></article></div>
+        <article class="panel"><h3>Pengeluaran berdasarkan kategori</h3><div id="categoryReport" class="stack-list"></div></article>
+        <button id="exportCsvBtn" class="secondary">Unduh transaksi (CSV)</button>
+      </section>
+
+      <section id="settingsPage" class="page hidden">
+        <h2>Pengaturan</h2><p class="muted">Kelola preferensi akun Aturs.</p>
+        <article class="panel settings-row"><div><b>Akun</b><p class="muted" id="settingsEmail"></p></div><button id="settingsLogout" class="secondary">Keluar</button></article>
+        <article class="panel settings-row"><div><b>Privasi saldo</b><p class="muted">Sembunyikan nominal di layar.</p></div><button id="settingsHide" class="secondary">Sembunyikan saldo</button></article>
+        <article class="panel"><b>Backup data</b><p class="muted">Unduh salinan transaksi dalam format CSV.</p><button id="settingsExport" class="secondary">Ekspor data</button></article>
+        <p class="tiny muted">Aturs bukan bank dan tidak memproses pembayaran. Jangan masukkan PIN, kata sandi, atau nomor kartu bank.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="transactionDialog" class="modal">
+    <form id="transactionForm" method="dialog">
+      <div class="modal-head"><h3 id="transactionDialogTitle">Tambah transaksi</h3><button type="button" class="close" data-close="transactionDialog">×</button></div>
+      <input id="transactionId" type="hidden">
+      <label>Jenis transaksi</label><select id="transactionType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select>
+      <label>Nama transaksi</label><input id="transactionName" required maxlength="70" placeholder="Contoh: Belanja bulanan">
+      <label>Nominal (Rp)</label><input id="transactionAmount" type="number" min="1" step="1" required placeholder="50000">
+      <label>Kategori</label><select id="transactionCategory"><option>Makanan</option><option>Transportasi</option><option>Belanja</option><option>Tagihan</option><option>Pendidikan</option><option>Kesehatan</option><option>Gaji</option><option>Hadiah</option><option>Lainnya</option></select>
+      <label>Dompet</label><select id="transactionWallet" required></select>
+      <label>Tanggal</label><input id="transactionDate" type="date" required>
+      <label>Catatan (opsional)</label><input id="transactionNote" maxlength="160" placeholder="Tambahkan catatan">
+      <div class="modal-actions"><button type="button" class="secondary" data-close="transactionDialog">Batal</button><button class="primary" type="submit">Simpan transaksi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="walletDialog" class="modal"><form id="walletForm" method="dialog">
+    <div class="modal-head"><h3>Tambah dompet</h3><button type="button" class="close" data-close="walletDialog">×</button></div>
+    <label>Nama dompet</label><input id="walletName" required maxlength="40" placeholder="Contoh: Tunai">
+    <label>Saldo awal (Rp)</label><input id="walletInitial" type="number" min="0" step="1" value="0" required>
+    <label>Jenis</label><select id="walletKind"><option>Tunai</option><option>Bank</option><option>E-wallet</option><option>Lainnya</option></select>
+    <div class="modal-actions"><button type="button" class="secondary" data-close="walletDialog">Batal</button><button class="primary">Simpan</button></div>
+  </form></dialog>
+
+  <dialog id="budgetDialog" class="modal"><form id="budgetForm" method="dialog">
+    <div class="modal-head"><h3>Buat anggaran</h3><button type="button" class="close" data-close="budgetDialog">×</button></div>
+    <label>Kategori</label><select id="budgetCategory"><option>Makanan</option><option>Transportasi</option><option>Belanja</option><option>Tagihan</option><option>Pendidikan</option><option>Kesehatan</option><option>Lainnya</option></select>
+    <label>Batas anggaran bulanan (Rp)</label><input id="budgetLimit" type="number" min="1" required>
+    <div class="modal-actions"><button type="button" class="secondary" data-close="budgetDialog">Batal</button><button class="primary">Simpan</button></div>
+  </form></dialog>
+
+  <dialog id="goalDialog" class="modal"><form id="goalForm" method="dialog">
+    <div class="modal-head"><h3>Buat target tabungan</h3><button type="button" class="close" data-close="goalDialog">×</button></div>
+    <label>Nama target</label><input id="goalName" required maxlength="50" placeholder="Contoh: Laptop baru">
+    <label>Target nominal (Rp)</label><input id="goalTarget" type="number" min="1" required>
+    <label>Sudah terkumpul (Rp)</label><input id="goalSaved" type="number" min="0" value="0" required>
+    <div class="modal-actions"><button type="button" class="secondary" data-close="goalDialog">Batal</button><button class="primary">Simpan</button></div>
+  </form></dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
